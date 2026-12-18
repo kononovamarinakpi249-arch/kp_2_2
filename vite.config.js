@@ -38,6 +38,7 @@ export default defineConfig({
 
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/],
         globPatterns: [
           '**/*.{html,js,css,png,svg,ico,woff2}',
         ],
@@ -47,7 +48,11 @@ export default defineConfig({
   ],
 
   server: {
-    host: '0.0.0.0',
+    host: 'localhost',
     port: 5173,
+
+    proxy: {
+      '/api': 'http://127.0.0.1:8787',
+    },
   },
 });
