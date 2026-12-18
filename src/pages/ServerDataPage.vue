@@ -1,3 +1,4 @@
+
 <template>
  <f7-page name="server-data">
   <f7-navbar title="Серверні дані" back-link="Назад" />
@@ -6,58 +7,88 @@
    <p v-if="busy" role="status">Завантаження...</p>
    <button :disabled="busy" @click="load">Оновити дані</button>
 
-  <h2>Проєкти</h2>
-  <form @submit.prevent="saveProject">
-   <input v-model="project.name" required maxlength="100"
-    placeholder="Назва проєкту" aria-label="Назва проєкту" />
-   <textarea v-model="project.description" maxlength="2000"
-    placeholder="Опис" aria-label="Опис проєкту" />
-   <button :disabled="busy">{{ projectId ? 'Зберегти' : 'Додати' }}</button>
-   <button type="button" :disabled="busy" @click="resetProject">Скасувати</button>
-  </form>
-  <article v-for="p in projects" :key="p.id">
-   <strong>{{ p.name }}</strong><p>{{ p.description }}</p>
-   <button :disabled="busy" @click="editProject(p)">Редагувати</button>
-   <button :disabled="busy" @click="removeProject(p)">Видалити</button>
-  </article>
+   <h2>Проєкти</h2>
 
-  <h2>Завдання</h2>
-  <form @submit.prevent="saveTask">
-   <input v-model="task.title" required maxlength="150"
-    placeholder="Назва завдання" aria-label="Назва завдання" />
-   <textarea v-model="task.description" maxlength="2000"
-    placeholder="Опис" aria-label="Опис завдання" />
-   <label>Статус
-    <select v-model="task.status">
-     <option value="todo">До виконання</option>
-     <option value="in_progress">У роботі</option>
-     <option value="done">Виконано</option>
-    </select>
-   </label>
-   <label>Пріоритет
-    <select v-model="task.priority">
-     <option value="low">Низький</option>
-     <option value="medium">Середній</option>
-     <option value="high">Високий</option>
-    </select>
-   </label>
-   <label>Проєкт
-    <select v-model="task.projectId">
-     <option :value="null">Без проєкту</option>
-     <option v-for="p in projects" :key="p.id" :value="p.id">
-      {{ p.name }}
-     </option>
-    </select>
-   </label>
-   <button :disabled="busy">{{ taskId ? 'Зберегти' : 'Додати' }}</button>
-   <button type="button" :disabled="busy" @click="resetTask">Скасувати</button>
-  </form>
-  <article v-for="t in tasks" :key="t.id">
-   <strong>{{ t.title }}</strong><p>{{ t.description }}</p>
-   <p>{{ t.status }} / {{ t.priority }} / {{ projectName(t.projectId) }}</p>
-   <button :disabled="busy" @click="editTask(t)">Редагувати</button>
-   <button :disabled="busy" @click="removeTask(t)">Видалити</button>
-  </article>
+   <form @submit.prevent="saveProject">
+    <input v-model="project.name" required maxlength="100"
+     placeholder="Назва проєкту" aria-label="Назва проєкту" />
+
+    <textarea v-model="project.description" maxlength="2000"
+     placeholder="Опис" aria-label="Опис проєкту" />
+
+    <button :disabled="busy">{{ projectId ? 'Зберегти' : 'Додати' }}</button>
+
+    <button type="button" :disabled="busy" @click="resetProject">
+     Скасувати
+    </button>
+   </form>
+
+   <article v-for="p in projects" :key="p.id">
+    <strong>{{ p.name }}</strong>
+    <p>{{ p.description }}</p>
+
+    <button :disabled="busy" @click="editProject(p)">Редагувати</button>
+    <button :disabled="busy" @click="removeProject(p)">Видалити</button>
+   </article>
+
+   <h2>Завдання</h2>
+
+   <form @submit.prevent="saveTask">
+    <input v-model="task.title" required maxlength="150"
+     placeholder="Назва завдання" aria-label="Назва завдання" />
+
+    <textarea v-model="task.description" maxlength="2000"
+     placeholder="Опис" aria-label="Опис завдання" />
+
+    <label>Статус
+     <select v-model="task.status">
+      <option value="todo">До виконання</option>
+      <option value="in_progress">У роботі</option>
+      <option value="done">Виконано</option>
+     </select>
+    </label>
+
+    <label>Пріоритет
+     <select v-model="task.priority">
+      <option value="low">Низький</option>
+      <option value="medium">Середній</option>
+      <option value="high">Високий</option>
+     </select>
+    </label>
+
+    <label>Проєкт
+     <select v-model="task.projectId">
+      <option :value="null">Без проєкту</option>
+      <option v-for="p in projects" :key="p.id" :value="p.id">
+       {{ p.name }}
+      </option>
+     </select>
+    </label>
+
+    <label>Дедлайн
+     <input type="date" v-model="task.dueDate"
+      aria-label="Дедлайн завдання" />
+    </label>
+
+    <button :disabled="busy">{{ taskId ? 'Зберегти' : 'Додати' }}</button>
+
+    <button type="button" :disabled="busy" @click="resetTask">
+     Скасувати
+    </button>
+   </form>
+
+   <article v-for="t in tasks" :key="t.id">
+    <strong>{{ t.title }}</strong>
+    <p>{{ t.description }}</p>
+
+    <p>{{ t.status }} / {{ t.priority }} / {{ projectName(t.projectId) }}</p>
+
+    <p>Дедлайн: {{ t.dueDate || 'Не встановлено' }}</p>
+
+    <button :disabled="busy" @click="editTask(t)">Редагувати</button>
+    <button :disabled="busy" @click="removeTask(t)">Видалити</button>
+   </article>
+
   </f7-block>
  </f7-page>
 </template>
@@ -73,13 +104,18 @@ const error = ref('');
 const projectId = ref(null);
 const taskId = ref(null);
 
-const newProject = () => ({ name: '', description: '' });
+const newProject = () => ({
+  name: '',
+  description: ''
+});
+
 const newTask = () => ({
   title: '',
   description: '',
   status: 'todo',
   priority: 'medium',
-  projectId: null
+  projectId: null,
+  dueDate: ''
 });
 
 const project = ref(newProject());
@@ -87,6 +123,7 @@ const task = ref(newTask());
 
 async function execute(action) {
   if (busy.value) return;
+
   busy.value = true;
   error.value = '';
 
@@ -131,6 +168,7 @@ function resetTask() {
 
 function editProject(p) {
   projectId.value = p.id;
+
   project.value = {
     name: p.name,
     description: p.description
@@ -139,12 +177,14 @@ function editProject(p) {
 
 function editTask(t) {
   taskId.value = t.id;
+
   task.value = {
     title: t.title,
     description: t.description,
     status: t.status,
     priority: t.priority,
-    projectId: t.projectId
+    projectId: t.projectId,
+    dueDate: t.dueDate ?? ''
   };
 }
 
